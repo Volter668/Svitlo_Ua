@@ -36,7 +36,7 @@ def build(groups):
     for g in GROUPS:
         hours = groups.get(f"GPV{g}")
         if not hours:
-            lines.append(f"{g}: нет данных")
+            lines.append(f"{g}: немає даних")
             continue
         off = intervals(hours, "no", "first", "second")
         maybe = intervals(hours, "maybe", "mfirst", "msecond")
@@ -44,8 +44,8 @@ def build(groups):
         if off:
             parts.append("🔴 " + ", ".join(off))
         if maybe:
-            parts.append("🟡 возможно " + ", ".join(maybe))
-        lines.append(f"{g}: " + ("; ".join(parts) or "✅ без отключений"))
+            parts.append("🟡 можливо " + ", ".join(maybe))
+        lines.append(f"{g}: " + ("; ".join(parts) or "✅ без відключень"))
     return "\n\n".join(lines)
 
 
@@ -60,7 +60,7 @@ def main():
         fact = json.load(r)["fact"]
     old = json.loads(STATE.read_text()) if STATE.exists() else {}
     today = datetime.now(KYIV).date()
-    wanted = {today: "сегодня", today + timedelta(days=1): "завтра"}
+    wanted = {today: "сьогодні", today + timedelta(days=1): "завтра"}
 
     for ts, groups in sorted(fact["data"].items(), key=lambda x: int(x[0])):
         date = datetime.fromtimestamp(int(ts), KYIV).date()
@@ -70,9 +70,9 @@ def main():
         previous = old.get(str(date))
         if previous == schedule:
             continue
-        title = "Изменения в графике" if previous else "График отключений"
+        title = "Зміни в графіку" if previous else "Графік відключень"
         send(f"⚡ {title} на {wanted[date]}, {date:%d.%m}\n\n{schedule}\n\n"
-             f"Обновлено: {fact.get('update', 'неизвестно')}")
+             f"Оновлено: {fact.get('update', 'невідомо')}")
         old[str(date)] = schedule
         keep = {str(d) for d in wanted}
         STATE.write_text(json.dumps({k: v for k, v in old.items() if k in keep}, ensure_ascii=False))
